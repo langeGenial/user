@@ -10,6 +10,7 @@ from api_users.models import CustomUser, UserToken, UserTokenBlacklisted
 from rest_framework_simplejwt.tokens import RefreshToken
 import jwt
 from rest_framework_simplejwt.authentication import JWTAuthentication
+from .cookie_jwt import set_auth_cookies
 
 
 class UserInfoView(APIView):
@@ -21,7 +22,7 @@ class UserInfoView(APIView):
     def get(self, request):
         user = request.user
         return Response({"success": True, "data":{
-            "id": user.id,
+            "id": str(user.id),
             "username": user.username,
             "email": user.email,
             "first_name": user.first_name,
@@ -112,15 +113,27 @@ class CustomTokenObtainPairView(TokenObtainPairView):
         user.last_login = now()
         user.save(update_fields=["last_login"])
 
-        # Return tokens and user info
-        return Response(
+        # Tokens travel in HttpOnly cookies only; the body carries the profile
+        response = Response(
             {
                 "success": True,
                 "message": "Authentication successful.",
-                "data": serializer.validated_data,
+                "data": {
+                    "user": {
+                        "id": str(user.id),
+                        "username": user.username,
+                        "email": user.email,
+                        "first_name": user.first_name,
+                        "last_name": user.last_name,
+                        "is_admin": user.is_admin,
+                        "is_superuser": user.is_superuser,
+                        "is_staff": user.is_staff,
+                    }
+                },
             },
             status=status.HTTP_200_OK,
         )
+        return set_auth_cookies(response, access, refresh)
 
 class CustomTokenVerifyView(TokenVerifyView):
 

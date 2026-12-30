@@ -9,6 +9,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 import jwt
 from . import settings
+from .cookie_jwt import authorization_from_request
 
 from api_users.models import UserTokenBlacklisted
 
@@ -45,7 +46,7 @@ class JWTUserMiddleware(MiddlewareMixin):
             return
 
         # Extract the Authorization header
-        auth_header = request.headers.get('Authorization', None)
+        auth_header = authorization_from_request(request)
 
         if not auth_header:
             request.user = AnonymousUser()

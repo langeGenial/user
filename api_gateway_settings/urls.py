@@ -12,6 +12,7 @@ from rest_framework_simplejwt.views import (
     TokenBlacklistView,
 )
 
+from .cookie_auth import CookieTokenRefreshView, CookieLogoutView
 from .views import CustomTokenObtainPairView, UserInfoView, CustomTokenVerifyView, CustomTokenBlacklistView
 
 schema_view = get_schema_view(
@@ -35,9 +36,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('gateway/login/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'), 
     path('gateway/user_info/', UserInfoView.as_view(), name='optain_user_info'), 
-    path('gateway/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),  
+    path('gateway/token/refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'),  
     path('gateway/token/verify/', TokenVerifyView.as_view(), name='token_verify'),  
-    path('gateway/logout/', TokenBlacklistView.as_view(), name='token_blacklist'),
+    path('gateway/logout/', CookieLogoutView.as_view(), name='token_blacklist'),
 
     path('gateway/api/', include('api_users.urls')),
 ]
